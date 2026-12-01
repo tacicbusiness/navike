@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
+<meta name="theme-color" content="#101210">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<title>Unfazed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#101210;--card:#181B17;--card2:#1F231E;--line:#262A24;--txt:#EDEFEA;--mut:#A6ABA2;--dim:#6F756A;
+  --acc:#C8FF3D;--acc2:#A8E02A;--red:#FF5A4E;--r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Space Grotesk",system-ui,sans-serif;overscroll-behavior-y:none}
+body{padding:env(safe-area-inset-top) 0 calc(86px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+input{font:inherit;color:var(--txt)}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px}
+h1{font-size:30px;font-weight:600;margin:0;letter-spacing:-1px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--mut);font-weight:600;margin:24px 2px 10px}
+.sub{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:700;font-size:15px;letter-spacing:3px}
+.brand::after{content:".";color:var(--acc)}
+.daynav{display:flex;gap:6px}
+.daynav button{width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:18px}
+.tagline{font-size:32px;font-weight:600;line-height:1.08;letter-spacing:-1px;margin:18px 0 4px}
+.tagline span{color:var(--acc)}
+.hero{display:flex;flex-direction:column;gap:10px}
+.hero .big{display:flex;justify-content:space-between;align-items:baseline}
+.hero .big b{font-size:46px;font-weight:700;letter-spacing:-1.5px}
+.hero .big b small{font-size:46px;color:var(--dim);font-weight:700}
+.hero .big span{font-size:13px;color:var(--mut)}
+.hero .big span em{font-style:normal;font-weight:700;color:var(--acc)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
+.stat b{display:block;font-size:18px;font-weight:700}
+.stat span{font-size:11px;color:var(--mut)}
+.alert{border-radius:var(--r);padding:14px 16px;margin-bottom:10px;font-weight:600;font-size:14px;line-height:1.4}
+.alert.red{background:rgba(255,90,78,.1);border:1px solid var(--red);color:#FFC2BC;animation:pulse 2s infinite}
+.alert.grn{background:rgba(200,255,61,.08);border:1px solid var(--acc);color:#E6FFA8}
+@keyframes pulse{50%{box-shadow:0 0 22px rgba(255,90,78,.3)}}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hab{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:84px;width:100%;text-align:left;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);transition:background .25s,color .25s,transform .12s}
+.hab:active{transform:scale(.97)}
+.hab .hd{display:flex;justify-content:space-between;align-items:center;width:100%;height:16px}
+.hab .dot{width:8px;height:8px;border-radius:4px;background:#4A5045;transition:background .25s}
+.hab .box{display:flex}
+.hab .box svg{opacity:0;transform:scale(.3);transition:all .25s cubic-bezier(.3,1.6,.5,1)}
+.hab .t{font-weight:600;font-size:14px;line-height:1.2}
+.hab .t small{display:block;color:var(--mut);font-weight:400;font-size:11px;margin-top:3px}
+.hab.on{background:var(--acc);border-color:var(--acc);color:#101210}
+.hab.on .dot{background:#101210}
+.hab.on .t small{color:#3A4A10}
+.hab.on .box svg{opacity:1;transform:scale(1)}
+.hab .em{display:none}
+.card .hab{min-height:0;flex-direction:row;align-items:center;margin-bottom:10px}
+.card .hab .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);align-items:center;justify-content:center;flex:none}
+.card .hab.on .box{border-color:#101210}
+.sl{margin:8px 0 16px}
+.sl .row{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:8px}
+.sl .row b{color:var(--c);font-size:18px}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.dots button{height:34px;border-radius:8px;background:var(--card2);font-size:12px;font-weight:600;color:var(--mut);transition:all .15s}
+.dots button.on{background:var(--c);color:#101210}
+.ex{padding:12px 0;border-top:1px solid var(--line)}
+.ex:first-of-type{border-top:0}
+.ex .n{font-weight:600;font-size:15px}
+.ex .d{color:var(--mut);font-size:12px;margin:2px 0 8px}
+.sets{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sets input{width:56px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);text-align:center;font-weight:700;font-size:16px}
+.sets input:focus{outline:2px solid var(--acc)}
+.sets .last{font-size:11px;color:var(--mut);margin-left:4px}
+.meal{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.meal:first-of-type{border-top:0}
+.meal .tm{font-weight:700;color:var(--acc);width:44px;flex:none;font-size:13px;padding-top:2px}
+.meal .w{font-weight:600;font-size:14px;line-height:1.4}
+.meal .w small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.tag{display:inline-block;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;background:var(--acc);color:#101210}
+.gridwrap{overflow-x:auto;margin:0 -16px;padding:0 16px;-webkit-overflow-scrolling:touch}
+table.g{border-collapse:separate;border-spacing:3px;font-size:11px}
+table.g th{font-weight:600;color:var(--mut);padding:2px 0;min-width:22px}
+table.g th.wk{color:#101210;border-radius:6px;padding:4px;font-size:10px;letter-spacing:1px}
+table.g td.hn{white-space:nowrap;font-weight:600;padding-right:8px;position:sticky;left:-16px;background:var(--card);z-index:1}
+table.g td.c{width:22px;height:22px;border-radius:6px;background:var(--card2)}
+table.g td.c.on{background:var(--c)}
+table.g td.c.fut{opacity:.35}
+table.g tr.pr td{font-weight:700;color:var(--mut);text-align:center;font-size:9px}
+.bars .b{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;font-weight:600}
+.bars .b .l{width:120px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .b .tr{flex:1;height:10px;border-radius:99px;background:var(--card2);overflow:hidden}
+.bars .b .fl{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bars .b .v{width:42px;text-align:right;color:var(--mut)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fld{display:flex;gap:8px;margin-bottom:10px}
+.fld label{flex:1;font-size:12px;color:var(--mut)}
+.fld input{width:100%;margin-top:6px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-weight:700;font-size:16px}
+.btn{display:block;width:100%;height:52px;border-radius:14px;background:var(--acc);color:#101210;font-weight:700;font-size:15px;letter-spacing:.3px}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn:active{transform:scale(.98)}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-weight:600;font-size:14px}
+.mrow:first-child{border-top:0}
+.week{display:flex;gap:6px;margin:16px 0 12px}
+.week button{flex:1;padding:8px 0;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:11px;color:var(--mut)}
+.week button b{display:block;font-size:15px;color:var(--txt);font-weight:600}
+.week button.sel{border-color:var(--acc)}
+.week button .mini{height:4px;border-radius:2px;margin:6px 6px 0;background:var(--line);overflow:hidden}
+.week button .mini i{display:block;height:100%;background:var(--acc)}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(16,18,16,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav .in{display:flex;max-width:560px;width:100%}
+nav button{flex:1;padding:6px 0;font-size:11px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--acc)}
+.view{display:none;animation:fade .3s}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--acc);color:#101210;padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:all .3s;z-index:40;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:12px;color:var(--mut);line-height:1.5}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="wrap">
+  <!-- DANAS -->
+  <section class="view on" id="v-danas">
+    <div class="top">
+      <div>
+        <div class="brand" id="brand">UNFAZED</div>
+        <h1 id="dTitle">Danas</h1>
+        <div class="sub" id="dSub"></div>
+      </div>
+      <div class="daynav"><button id="prev" aria-label="Prethodni dan">‹</button><button id="next" aria-label="Sledeći dan">›</button></div>
+    </div>
+    <div class="tagline">Mirno. Uporno.<br><span>Svaki dan.</span></div>
+    <div class="week" id="weekStrip"></div>
+    <div id="alertBox"></div>
+    <div class="card hero">
+      <div class="big"><b id="sDone">0<small>/10</small></b><span>niz: <em id="sStreak">0</em> <em>dana</em></span></div>
+      <div class="bar"><i id="barI"></i></div>
+      <div class="stats">
+        <div class="stat"><b id="pct">0%</b><span>danas</span></div>
+        <div class="stat"><b id="sWeek">0%</b><span>ova nedelja</span></div>
+        <div class="stat"><b id="sBest">0</b><span>rekordni niz</span></div>
+      </div>
+    </div>
+    <h2>Ishrana</h2><div class="hgrid" id="hIsh"></div>
+    <h2>Trening i oporavak</h2><div class="hgrid" id="hTr"></div>
+    <h2>Danas jedeš</h2><div class="card" id="meals"></div>
+    <h2 id="woTitle">Trening</h2><div class="card" id="workout"></div>
+    <h2>Mentalno stanje</h2><div class="card" id="mind"></div>
+  </section>
+
+  <!-- MESEC -->
+  <section class="view" id="v-mesec">
+    <div class="brand">UNFAZED</div>
+    <h1 id="mTitle">Mesec</h1>
+    <div class="sub">Svaki kvadrat je jedna navika jednog dana</div>
+    <h2>Mreža navika</h2>
+    <div class="card"><div class="gridwrap" id="grid"></div></div>
+    <h2>Napredak po danima</h2>
+    <div class="card" id="area"></div>
+    <h2>Analiza po navici</h2>
+    <div class="card bars" id="bars"></div>
+    <h2>Mentalno stanje</h2>
+    <div class="card" id="mood"></div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="view" id="v-plan">
+    <div class="brand">UNFAZED</div>
+    <h1>Plan</h1>
+    <div class="sub">2.500 kcal · P 190 g · M 80 g · UH 250 g · 80/20</div>
+    <h2>Nedelja treninga</h2><div class="card" id="planTr"></div>
+    <h2>Pravila</h2>
+    <div class="card note" style="font-size:14px;color:var(--txt)">
+      <p style="margin-top:0">🔴 <b>Nikad 2 zaredom.</b> Jedan propušten dan je normalan. Drugi je početak pada.</p>
+      <p>⏱️ <b>Minimum-dan:</b> kad ti se ne ide, uradiš 20 minuta. Navika se ne prekida.</p>
+      <p>🎯 <b>Cilj nije kraj.</b> Kad dođeš do „prihvatljivog“, otvaramo novu fazu sa novim ciljem.</p>
+      <p style="margin-bottom:0">🍫 <b>80/20.</b> Vikend sa Nevenom ima 2 planirana slobodna obroka. Planirani obrok ne kvari „čist dan“.</p>
+    </div>
+    <h2>Podaci</h2>
+    <div class="card">
+      <button class="btn ghost" id="exp">Kopiraj podatke za Claude</button>
+      <div class="note" style="margin-top:10px" id="syncInfo"></div>
+    </div>
+  </section>
+
+  <!-- MERENJA -->
+  <section class="view" id="v-mer">
+    <div class="brand">UNFAZED</div>
+    <h1>Merenja</h1>
+    <div class="sub" id="nextMer"></div>
+    <h2>Novo merenje</h2>
+    <div class="card">
+      <div class="fld"><label>Kilaža (kg)<input id="mKg" type="number" inputmode="decimal" step="0.1" placeholder="94.0"></label><label>Struk (cm)<input id="mSt" type="number" inputmode="decimal" step="0.5" placeholder="pupak"></label></div>
+      <button class="hab" id="mPh" style="--c:var(--acc)"><span class="box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#101210" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="t">Uslikao sam se<small>Spreda, sa strane, s leđa · isto svetlo i mesto</small></span><span class="em">📸</span></button>
+      <button class="btn" id="mSave">Sačuvaj merenje</button>
+      <div class="note" style="margin-top:10px">Meri se ujutru, natašte, posle WC-a. Slike drži u albumu na telefonu.</div>
+    </div>
+    <h2>Grafik</h2><div class="card" id="merChart"></div>
+    <h2>Istorija</h2><div class="card" id="merList"></div>
+  </section>
+</div>
+
+<nav><div class="in">
+  <button class="on" data-v="danas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Danas</button>
+  <button data-v="mesec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Mesec</button>
+  <button data-v="mer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Merenja</button>
+  <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 9.5v5M21 9.5v5M6.5 4v16M17.5 4v16"/></svg>Plan</button>
+</div></nav>
+
+<script>
+/* ================= PODEŠAVANJA ================= */
+const APP_NAME="UNFAZED";
+const SYNC_URL=""; // Google Apps Script web app (upisuje se kad ga postavimo)
+const START="2026-12-01";
+
+const HABITS=[
+ {id:"dorucak",n:"Doručak po planu",s:"Jaja + prilog",em:"🍳",g:"ish",c:"var(--acc)"},
+ {id:"rucak",n:"Ručak po planu",s:"Meal prep kutija",em:"🍗",g:"ish",c:"var(--acc)"},
+ {id:"vecera",n:"Večera po planu",s:"Meso + povrće",em:"🥩",g:"ish",c:"var(--acc)"},
+ {id:"protein",n:"Protein 190 g",s:"Šejk ako fali",em:"💪",g:"ish",c:"var(--acc)"},
+ {id:"kreatin",n:"Kreatin 5 g",s:"Bilo kad u toku dana",em:"⚡",g:"ish",c:"var(--acc)"},
+ {id:"voda",n:"Voda 3 L",s:"Flaša uz sebe",em:"💧",g:"ish",c:"var(--acc)"},
+ {id:"cist",n:"Čist dan",s:"Bez fast fooda i slatkog van plana",em:"🛡️",g:"ish",c:"var(--acc)"},
+ {id:"trening",n:"Trening",s:"",em:"🥊",g:"tr",c:"var(--acc)"},
+ {id:"koraci",n:"8.000+ koraka",s:"Šetnja 30 min posle prvog obroka",em:"🚶",g:"tr",c:"var(--acc)"},
+ {id:"san",n:"San 7–8 h",s:"Telefon ostavljen, legao na vreme",em:"😴",g:"tr",c:"var(--acc)"}
+];
+
+// 0=ned ... 6=sub
+const WO={
+ 1:{k:"Upper A",c:"var(--acc)",ex:[["Zgibovi","3 × max","Rest-pause u poslednjoj seriji"],["Benč ili sklekovi","3 × 8–10",""],["Propadanja","3 × 8–12",""],["Veslanje bučicom","3 × 10 po ruci",""],["Bočno podizanje (ramena)","2 × 12–15",""],["Biceps pregib","2 × 10–12",""]]},
+ 2:{k:"Lower A",c:"var(--acc)",ex:[["Čučanj","3 × 8–10","Rest-pause u poslednjoj seriji"],["Rumunsko mrtvo","3 × 8–10",""],["Iskoraci","3 × 10 po nozi",""],["List","3 × 12–15",""],["Plank","3 × 45 s",""]]},
+ 3:{k:"Boks / funkcionalni",c:"var(--acc)",ex:[["Zagrevanje + vijača","10 min",""],["Vreća","6 × 3 min",""],["Funkcionalni krug","4 runde","Burpee, kettlebell swing, sklekovi, trbuh"],["Istezanje","10 min",""]]},
+ 4:{k:"Upper B",c:"var(--acc)",ex:[["Chin-up (uski zgib)","3 × max","Rest-pause u poslednjoj seriji"],["Kosi benč bučice","3 × 8–10",""],["Vojnički potisak","3 × 8–10",""],["Propadanja","3 × max",""],["Lat pulldown","2 × 10–12",""],["Triceps sajla","2 × 12",""]]},
+ 5:{k:"Lower B",c:"var(--acc)",ex:[["Bugarski čučanj","3 × 8–10 po nozi",""],["Hip thrust","3 × 10",""],["Leg curl","3 × 12",""],["Goblet čučanj","2 × 15",""],["Viseće podizanje nogu","3 × 12",""]]},
+ 6:{k:"Kardio u sali",c:"var(--acc)",ex:[["Traka / bicikl / vijača","30–40 min","Može i šetnja sa Nevenom 60 min"]]},
+ 0:{k:"Odmor + meal prep",c:"var(--acc)",ex:[["Meal prep","6–8 kutija","Piletina/junetina + pirinač/krompir"],["Šetnja","30–60 min",""]]}
+};
+const REPS_EX=["Zgibovi","Chin-up (uski zgib)","Benč ili sklekovi","Propadanja","Čučanj","Bugarski čučanj"];
+
+// Jelovnik: po datumu, a za ostale dane šablon
+const MENU={
+ "2026-12-01":[["Integralna tortilja + 5 jaja + pileća prsa + sir"],["Piletina 300 g + pirinač + kupus salata"],["Bolonjeze (1/3 od 670 g mlevenog) + testenina + parmezan"]],
+ "2026-12-02":[["5 jaja + sir + hleb + cvekla"],["Bolonjeze (druga trećina) + testenina"],["Piletina 300 g + pomfrit iz rerne (200 g) + cvekla"]],
+ "2026-12-03":[["5 jaja + pileća prsa + tortilja"],["Bolonjeze (poslednja trećina) + testenina"],["2 tortilje sa tunom + 2 sardine + sir + kupus salata"]],
+ "2026-12-04":[["5 jaja + sir + hleb (poslednji doručak kod kuće)"],["Požarevac: meso ~250 g + prilog + salata"],["Požarevac: meso + povrće, lakše"]]
+};
+const MENU_DEF=[["Jaja 4–5 kom + prilog po izboru"],["Meso ~250 g + pirinač/krompir + povrće"],["Meso ~200 g + povrće, manje ugljenih hidrata"]];
+const MEAL_T=["13h","17h","21h"];
+
+/* ================= STANJE ================= */
+const KEY="unfazed_v1";
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.days=S.days||{};S.mer=S.mer||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};queueSync()};
+
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const TODAY=()=>iso(new Date());
+const DN=["Nedelja","Ponedeljak","Utorak","Sreda","Četvrtak","Petak","Subota"];
+const DS=["Ned","Pon","Uto","Sre","Čet","Pet","Sub"];
+const MN=["januar","februar","mart","april","maj","jun","jul","avgust","septembar","oktobar","novembar","decembar"];
+let cur=TODAY();
+
+const day=s=>(S.days[s]=S.days[s]||{h:{},m:{},r:{}});
+const peek=s=>S.days[s]||{h:{},m:{},r:{}};
+const score=s=>{const h=peek(s).h;let n=0;HABITS.forEach(x=>{if(h[x.id])n++});return n};
+const pctOf=s=>Math.round(score(s)/HABITS.length*100);
+const ok=s=>pctOf(s)>=70;
+
+function streak(){
+  let s=TODAY(),n=0;
+  if(!ok(s))s=addD(s,-1);
+  while(s>=START&&ok(s)){n++;s=addD(s,-1)}
+  return n;
+}
+function best(){
+  let b=0,c=0,s=START;const t=TODAY();
+  while(s<=t){if(ok(s)){c++;b=Math.max(b,c)}else c=0;s=addD(s,1)}
+  return b;
+}
+function weekStart(s){const d=parse(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)}
+
+/* ================= DANAS ================= */
+const CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#101210" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+
+function renderHabits(){
+  const d=peek(cur),w=WO[parse(cur).getDay()];
+  const html=g=>HABITS.filter(x=>x.g===g).map(x=>{
+    const sub=x.id==="trening"?w.k:x.s;
+    return `<button class="hab ${d.h[x.id]?"on":""}" data-h="${x.id}" style="--c:${x.c}"><span class="hd"><span class="dot"></span><span class="box">${CHECK}</span></span><span class="t">${x.n}<small>${sub}</small></span></button>`}).join("");
+  document.getElementById("hIsh").innerHTML=html("ish");
+  document.getElementById("hTr").innerHTML=html("tr");
+}
+function renderTop(){
+  const d=parse(cur),t=TODAY();
+  document.getElementById("dTitle").textContent=cur===t?"Danas":cur===addD(t,-1)?"Juče":DN[d.getDay()];
+  document.getElementById("dSub").textContent=`${DN[d.getDay()]}, ${d.getDate()}. ${MN[d.getMonth()]}`;
+  document.getElementById("next").style.opacity=cur>=t?.3:1;
+  const p=pctOf(cur);
+  document.getElementById("pct").textContent=p+"%";
+  document.getElementById("barI").style.width=p+"%";
+  document.getElementById("sDone").innerHTML=score(cur)+"<small>/"+HABITS.length+"</small>";
+  document.getElementById("sStreak").textContent=streak();
+  document.getElementById("sBest").textContent=best();
+  const ws=weekStart(cur);let tot=0,cnt=0;
+  for(let i=0;i<7;i++){const s=addD(ws,i);if(s>t||s<START)continue;tot+=pctOf(s);cnt++}
+  document.getElementById("sWeek").textContent=(cnt?Math.round(tot/cnt):0)+"%";
+  // nedeljna traka
+  let h="";for(let i=0;i<7;i++){const s=addD(ws,i),dd=parse(s),fut=s>t;
+    h+=`<button data-d="${s}" class="${s===cur?"sel":""}" ${fut?'style="opacity:.4"':""}>${DS[dd.getDay()]}<b>${dd.getDate()}</b><div class="mini"><i style="width:${fut?0:pctOf(s)}%"></i></div></button>`}
+  document.getElementById("weekStrip").innerHTML=h;
+  // upozorenja
+  const y=addD(t,-1),a=document.getElementById("alertBox");
+  if(cur===t&&y>=START&&!ok(y)&&!ok(t))a.innerHTML=`<div class="alert red">🔴 Juče je palo (${pctOf(y)}%). Danas nema preskakanja — nikad 2 zaredom. Ako ti se baš ne ide: minimum-dan od 20 min.</div>`;
+  else if(cur===t&&p===100)a.innerHTML=`<div class="alert grn">✅ Dan je zatvoren 100%. Tako se gradi forma.</div>`;
+  else a.innerHTML="";
+}
+function renderMeals(){
+  const m=MENU[cur]||MENU_DEF,d=peek(cur);
+  const ids=["dorucak","rucak","vecera"],nm=["Doručak","Ručak","Večera"];
+  document.getElementById("meals").innerHTML=m.map((x,i)=>`<div class="meal"><div class="tm">${MEAL_T[i]}</div><div class="w">${d.h[ids[i]]?"✅ ":""}${x[0]}<small>${nm[i]}</small></div></div>`).join("")+
+  (MENU[cur]?"":`<div class="note" style="margin-top:8px">Jelovnik za ovaj dan dogovaramo sa Claude-om.</div>`);
+}
+function lastReps(name,before){
+  let s=addD(before,-1);
+  for(let i=0;i<60&&s>=START;i++){const r=peek(s).r[name];if(r&&r.some(v=>v))return r;s=addD(s,-1)}
+  return null;
+}
+function renderWorkout(){
+  const w=WO[parse(cur).getDay()],d=peek(cur);
+  document.getElementById("woTitle").innerHTML=`Trening · <span class="tag" style="--c:${w.c}">${w.k}</span>`;
+  document.getElementById("workout").innerHTML=w.ex.map(([n,sr,nt])=>{
+    let sets="";
+    if(REPS_EX.includes(n)){
+      const r=(d.r[n]||[]),l=lastReps(n,cur);
+      sets=`<div class="sets">${[0,1,2].map(i=>`<input inputmode="numeric" type="number" min="0" placeholder="${l&&l[i]?l[i]:"–"}" value="${r[i]||""}" data-ex="${n}" data-i="${i}">`).join("")}<span class="last">${l?"prošli put: "+l.filter(Boolean).join("/"):"upiši ponavljanja"}</span></div>`;
+    }
+    return `<div class="ex"><div class="n">${n}</div><div class="d">${sr}${nt?" · "+nt:""}</div>${sets}</div>`}).join("");
+}
+const MIND=[["mood","Raspoloženje","#C8FF3D"],["mot","Motivacija","#EDEFEA"],["en","Energija","#7FA3FF"]];
+function renderMind(){
+  const m=peek(cur).m;
+  document.getElementById("mind").innerHTML=MIND.map(([k,n,c])=>`<div class="sl" style="--c:${c}"><div class="row"><span>${n}</span><b>${m[k]||"–"}</b></div><div class="dots">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-m="${k}" data-v="${v}" class="${m[k]>=v?"on":""}">${v}</button>`).join("")}</div></div>`).join("");
+}
+function renderDanas(){renderTop();renderHabits();renderMeals();renderWorkout();renderMind()}
+
+document.addEventListener("click",e=>{
+  const h=e.target.closest("[data-h]");
+  if(h){const d=day(cur),id=h.dataset.h,was=pctOf(cur);d.h[id]=!d.h[id];
+    if(navigator.vibrate)navigator.vibrate(d.h[id]?18:8);
+    save();h.classList.toggle("on",d.h[id]);renderTop();renderMeals();
+    if(d.h[id]&&pctOf(cur)===100&&was<100){confetti();toast("🔥 100%! Dan zatvoren.")}
+    return}
+  const m=e.target.closest("[data-m]");
+  if(m){day(cur).m[m.dataset.m]=+m.dataset.v;save();renderMind();if(navigator.vibrate)navigator.vibrate(6);return}
+  const wd=e.target.closest("[data-d]");
+  if(wd&&wd.dataset.d<=TODAY()){cur=wd.dataset.d;renderDanas();return}
+  const nv=e.target.closest("nav button");
+  if(nv){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===nv));
+    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+nv.dataset.v));
+    ({danas:renderDanas,mesec:renderMesec,plan:renderPlan,mer:renderMer})[nv.dataset.v]();scrollTo(0,0);return}
+});
+document.addEventListener("input",e=>{
+  const i=e.target.closest("[data-ex]");if(!i)return;
+  const d=day(cur);d.r[i.dataset.ex]=d.r[i.dataset.ex]||[0,0,0];d.r[i.dataset.ex][+i.dataset.i]=+i.value||0;save();
+});
+document.getElementById("prev").onclick=()=>{if(cur>START){cur=addD(cur,-1);renderDanas()}};
+document.getElementById("next").onclick=()=>{if(cur<TODAY()){cur=addD(cur,1);renderDanas()}};
+
+/* ================= MESEC ================= */
+const WKC=["#C8FF3D","#A8E02A","#C8FF3D","#A8E02A","#C8FF3D","#A8E02A"];
+function monthDays(){const t=parse(TODAY()),y=t.getFullYear(),m=t.getMonth(),n=new Date(y,m+1,0).getDate();
+  return Array.from({length:n},(_,i)=>iso(new Date(y,m,i+1)))}
+function renderMesec(){
+  const t=parse(TODAY()),ds=monthDays(),td=TODAY();
+  document.getElementById("mTitle").textContent=MN[t.getMonth()][0].toUpperCase()+MN[t.getMonth()].slice(1)+" "+t.getFullYear();
+  // nedelje
+  const wkOf=s=>Math.floor((parse(s).getDate()-1+((new Date(t.getFullYear(),t.getMonth(),1).getDay()+6)%7))/7);
+  const groups=[];ds.forEach(s=>{const w=wkOf(s);groups[w]=(groups[w]||0)+1});
+  let h=`<table class="g"><tr><th></th>${groups.map((n,i)=>`<th class="wk" colspan="${n}" style="background:${WKC[i]}">NED ${i+1}</th>`).join("")}</tr>`;
+  h+=`<tr><th></th>${ds.map(s=>`<th>${parse(s).getDate()}</th>`).join("")}</tr>`;
+  HABITS.forEach(x=>{h+=`<tr><td class="hn">${x.em} ${x.n}</td>${ds.map(s=>{const on=peek(s).h[x.id];return `<td class="c ${on?"on":""} ${s>td||s<START?"fut":""}" style="--c:${WKC[wkOf(s)]}"></td>`}).join("")}</tr>`});
+  h+=`<tr class="pr"><td class="hn" style="font-size:11px;color:var(--mut)">Napredak</td>${ds.map(s=>`<td>${s<=td&&s>=START?pctOf(s):""}</td>`).join("")}</tr></table>`;
+  document.getElementById("grid").innerHTML=h;
+  // area grafik
+  const past=ds.filter(s=>s<=td&&s>=START);
+  document.getElementById("area").innerHTML=lineChart([{c:"#C8FF3D",v:ds.map(s=>s<=td&&s>=START?pctOf(s):null),fill:true}],100,"%")+`<div class="legend"><span><i style="background:#C8FF3D"></i>% urađenog po danu</span></div>`;
+  // bars
+  document.getElementById("bars").innerHTML=HABITS.map(x=>{const n=past.filter(s=>peek(s).h[x.id]).length,p=past.length?Math.round(n/past.length*100):0;
+    const col=p>=80?"var(--acc)":p>=50?"#E8E3A0":"var(--red)";
+    return `<div class="b"><span class="l">${x.em} ${x.n}</span><span class="tr"><span class="fl" style="display:block;width:${p}%;background:${col}"></span></span><span class="v">${p}%</span></div>`}).join("")||"";
+  // mood
+  document.getElementById("mood").innerHTML=lineChart(MIND.map(([k,n,c])=>({c:c,v:ds.map(s=>peek(s).m[k]||null)})),10,"")+
+   `<div class="legend">${MIND.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>`;
+}
+function lineChart(series,max,suf){
+  const W=520,H=170,P=24,n=series[0].v.length;
+  const x=i=>P+(W-P*2)*(n<2?0:i/(n-1)),y=v=>H-P-(H-P*2)*v/max;
+  let g="";[0,.5,1].forEach(f=>{g+=`<line x1="${P}" x2="${W-P}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#262A24" stroke-dasharray="3 5"/><text x="0" y="${y(max*f)+4}" fill="#A6ABA2" font-size="10" font-weight="700">${Math.round(max*f)}${suf}</text>`});
+  series.forEach((s,si)=>{
+    const pts=s.v.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);
+    if(!pts.length)return;
+    const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+    if(s.fill){g+=`<defs><linearGradient id="ag${si}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.c}" stop-opacity=".45"/><stop offset="1" stop-color="${s.c}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${pts[pts.length-1][0]} ${H-P} L${pts[0][0]} ${H-P} Z" fill="url(#ag${si})"/>`}
+    g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${s.c}"/>`);
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+
+/* ================= PLAN ================= */
+function renderPlan(){
+  document.getElementById("planTr").innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="mrow"><span>${DN[i]}</span><span class="tag" style="--c:${WO[i].c}">${WO[i].k}</span></div>`).join("");
+  document.getElementById("syncInfo").textContent=SYNC_URL?"Sinhronizacija uključena: Claude i bot vide tvoj napredak.":"Sinhronizacija još nije uključena. Dotle: dugme gore pa nalepi Claude-u.";
+}
+document.getElementById("exp").onclick=async()=>{
+  const t=JSON.stringify({app:APP_NAME,danas:TODAY(),...S});
+  try{await navigator.clipboard.writeText(t);toast("📋 Kopirano, nalepi Claude-u")}catch(e){prompt("Kopiraj:",t)}
+};
+
+/* ================= MERENJA ================= */
+let ph=false;
+document.getElementById("mPh").onclick=e=>{ph=!ph;e.currentTarget.classList.toggle("on",ph)};
+document.getElementById("mSave").onclick=()=>{
+  const kg=parseFloat(document.getElementById("mKg").value),st=parseFloat(document.getElementById("mSt").value);
+  if(!kg){toast("Upiši kilažu");return}
+  S.mer=S.mer.filter(m=>m.d!==TODAY());S.mer.push({d:TODAY(),kg,st:st||null,ph});S.mer.sort((a,b)=>a.d<b.d?-1:1);
+  save();document.getElementById("mKg").value="";document.getElementById("mSt").value="";ph=false;document.getElementById("mPh").classList.remove("on");
+  toast("📏 Merenje sačuvano");renderMer();
+};
+function renderMer(){
+  const L=S.mer,last=L[L.length-1];
+  const nx=last?addD(last.d,14):TODAY();
+  document.getElementById("nextMer").textContent=last?(nx<=TODAY()?"⏰ Vreme je za merenje!":`Sledeće merenje: ${parse(nx).getDate()}. ${MN[parse(nx).getMonth()]}`):"Prvo merenje: danas";
+  if(L.length){
+    const mx=Math.max(...L.map(m=>m.kg))+2,mn=Math.min(...L.map(m=>m.kg))-2;
+    const norm=L.map(m=>(m.kg-mn));
+    document.getElementById("merChart").innerHTML=lineChart([{c:"#C8FF3D",v:norm,fill:true}],mx-mn,"").replace(/>(\d+)<\/text>/g,(a,b)=>">"+(+b+mn).toFixed(0)+"kg</text>")+
+     `<div class="legend"><span><i style="background:#C8FF3D"></i>Kilaža</span>${L.length>1?`<span>Razlika: <b style="color:var(--txt)">${(L[L.length-1].kg-L[0].kg).toFixed(1)} kg</b></span>`:""}${L.length>1&&L[0].st&&last.st?`<span>Struk: <b style="color:var(--txt)">${(last.st-L[0].st).toFixed(1)} cm</b></span>`:""}</div>`;
+  }else document.getElementById("merChart").innerHTML=`<div class="note">Posle prvog merenja ovde se pojavljuje grafik.</div>`;
+  document.getElementById("merList").innerHTML=L.length?L.slice().reverse().map(m=>`<div class="mrow"><span>${parse(m.d).getDate()}. ${MN[parse(m.d).getMonth()]}</span><span>${m.kg} kg${m.st?" · "+m.st+" cm":""}${m.ph?" · 📸":""}</span></div>`).join(""):`<div class="note">Još nema merenja.</div>`;
+}
+
+/* ================= SYNC ================= */
+let syncT;
+function queueSync(){if(!SYNC_URL)return;clearTimeout(syncT);syncT=setTimeout(()=>{
+  fetch(SYNC_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({app:APP_NAME,ts:Date.now(),data:S})}).catch(()=>{})},1500)}
+
+/* ================= EFEKTI ================= */
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+function confetti(){
+  const c=document.getElementById("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const col=["#C8FF3D","#EDEFEA","#A8E02A","#C8FF3D","#6F756A"];
+  const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,s:Math.random()*6+4,c:col[Math.random()*5|0],r:Math.random()*6}));
+  let f=0;(function a(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.vx*=.99;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+    if(++f<120)requestAnimationFrame(a);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+document.querySelectorAll(".brand").forEach(b=>b.textContent=APP_NAME);
+document.title=APP_NAME.charAt(0)+APP_NAME.slice(1).toLowerCase();
+renderDanas();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
