@@ -125,6 +125,19 @@ nav button.on{color:var(--acc)}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--acc);color:#101210;padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:all .3s;z-index:40;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .note{font-size:12px;color:var(--mut);line-height:1.5}
+.task{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.task .tk{flex:1;display:flex;align-items:center;gap:12px;padding:12px 0;text-align:left;font-weight:600;font-size:15px;min-height:48px}
+.task .tk small{display:block;font-size:11px;color:var(--mut);font-weight:400}
+.task .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;transition:all .2s}
+.task .box svg{opacity:0;transform:scale(.3);transition:all .25s cubic-bezier(.3,1.6,.5,1)}
+.task.on .box{background:var(--acc);border-color:var(--acc)}
+.task.on .box svg{opacity:1;transform:scale(1)}
+.task.on .tk>span:last-child{color:var(--mut);text-decoration:line-through}
+.task .tx{width:44px;height:44px;color:var(--dim);font-size:22px}
+.tadd{display:flex;gap:8px;margin-top:12px}
+.tadd input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-size:16px}
+.tadd .btn{width:auto;padding:0 18px;height:48px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
@@ -154,8 +167,13 @@ nav button.on{color:var(--acc)}
         <div class="stat"><b id="sBest">0</b><span>rekordni niz</span></div>
       </div>
     </div>
+    <h2>Jutro</h2><div class="hgrid" id="hJutro"></div>
+    <h2 id="tTitle">Obaveze danas</h2>
+    <div class="card" id="tasks"></div>
     <h2>Ishrana</h2><div class="hgrid" id="hIsh"></div>
-    <h2>Trening i oporavak</h2><div class="hgrid" id="hTr"></div>
+    <h2>Trening</h2><div class="hgrid" id="hTr"></div>
+    <h2>Posao</h2><div class="hgrid" id="hPosao"></div>
+    <h2>Veče</h2><div class="hgrid" id="hVece"></div>
     <h2>Danas jedeš</h2><div class="card" id="meals"></div>
     <h2 id="woTitle">Trening</h2><div class="card" id="workout"></div>
     <h2>Mentalno stanje</h2><div class="card" id="mind"></div>
@@ -223,10 +241,12 @@ nav button.on{color:var(--acc)}
 <script>
 /* ================= PODEŠAVANJA ================= */
 const APP_NAME="UNFAZED";
-const SYNC_URL=""; // Google Apps Script web app (upisuje se kad ga postavimo)
+const SYNC_URL="https://ntfy.sh/unfz-7c41e9b2a85d3f60"; // stanje dana -> bot UNFAZED (cita ga uvece)
 const START="2026-12-01";
 
 const HABITS=[
+ {id:"limun",n:"Mlaka voda sa limunom",s:"Odmah posle buđenja",em:"",g:"jutro",c:"var(--acc)"},
+ {id:"skinJ",n:"Skincare jutro",s:"Umivanje + krema + SPF",em:"",g:"jutro",c:"var(--acc)"},
  {id:"dorucak",n:"Doručak po planu",s:"Jaja + prilog",em:"🍳",g:"ish",c:"var(--acc)"},
  {id:"rucak",n:"Ručak po planu",s:"Meal prep kutija",em:"🍗",g:"ish",c:"var(--acc)"},
  {id:"vecera",n:"Večera po planu",s:"Meso + povrće",em:"🥩",g:"ish",c:"var(--acc)"},
@@ -235,8 +255,11 @@ const HABITS=[
  {id:"voda",n:"Voda 3 L",s:"Flaša uz sebe",em:"💧",g:"ish",c:"var(--acc)"},
  {id:"cist",n:"Čist dan",s:"Bez fast fooda i slatkog van plana",em:"🛡️",g:"ish",c:"var(--acc)"},
  {id:"trening",n:"Trening",s:"",em:"🥊",g:"tr",c:"var(--acc)"},
+ {id:"trcanje",n:"Trčanje",s:"",em:"",g:"tr",c:"var(--acc)"},
  {id:"koraci",n:"8.000+ koraka",s:"Šetnja 30 min posle prvog obroka",em:"🚶",g:"tr",c:"var(--acc)"},
- {id:"san",n:"San 7–8 h",s:"Telefon ostavljen, legao na vreme",em:"😴",g:"tr",c:"var(--acc)"}
+ {id:"projekti",n:"Rad na projektima",s:"Bar 1 h fokusiranog rada",em:"",g:"posao",c:"var(--acc)"},
+ {id:"skinV",n:"Skincare veče",s:"Umivanje + serum/krema",em:"",g:"vece",c:"var(--acc)"},
+ {id:"san",n:"San 7–8 h",s:"Telefon ostavljen, legao na vreme",em:"😴",g:"vece",c:"var(--acc)"}
 ];
 
 // 0=ned ... 6=sub
@@ -249,6 +272,8 @@ const WO={
  6:{k:"Kardio u sali",c:"var(--acc)",ex:[["Traka / bicikl / vijača","30–40 min","Može i šetnja sa Nevenom 60 min"]]},
  0:{k:"Odmor + meal prep",c:"var(--acc)",ex:[["Meal prep","6–8 kutija","Piletina/junetina + pirinač/krompir"],["Šetnja","30–60 min",""]]}
 };
+// Trčanje: 2 km -> 5 km do Nove godine, lagano (tempo za pričanje)
+function runKm(s){const n=Math.round((parse(s)-parse(START))/864e5);return n<7?2:n<14?3:n<21?4:n<28?4.5:5}
 const REPS_EX=["Zgibovi","Chin-up (uski zgib)","Benč ili sklekovi","Propadanja","Čučanj","Bugarski čučanj"];
 
 // Jelovnik: po datumu, a za ostale dane šablon
@@ -302,10 +327,13 @@ const CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
 function renderHabits(){
   const d=peek(cur),w=WO[parse(cur).getDay()];
   const html=g=>HABITS.filter(x=>x.g===g).map(x=>{
-    const sub=x.id==="trening"?w.k:x.s;
+    const sub=x.id==="trening"?w.k:x.id==="trcanje"?`Danas ${String(runKm(cur)).replace(".",",")} km lagano · cilj 5 km do Nove godine`:x.s;
     return `<button class="hab ${d.h[x.id]?"on":""}" data-h="${x.id}" style="--c:${x.c}"><span class="hd"><span class="dot"></span><span class="box">${CHECK}</span></span><span class="t">${x.n}<small>${sub}</small></span></button>`}).join("");
+  document.getElementById("hJutro").innerHTML=html("jutro");
   document.getElementById("hIsh").innerHTML=html("ish");
   document.getElementById("hTr").innerHTML=html("tr");
+  document.getElementById("hPosao").innerHTML=html("posao");
+  document.getElementById("hVece").innerHTML=html("vece");
 }
 function renderTop(){
   const d=parse(cur),t=TODAY();
@@ -358,7 +386,22 @@ function renderMind(){
   const m=peek(cur).m;
   document.getElementById("mind").innerHTML=MIND.map(([k,n,c])=>`<div class="sl" style="--c:${c}"><div class="row"><span>${n}</span><b>${m[k]||"–"}</b></div><div class="dots">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-m="${k}" data-v="${v}" class="${m[k]>=v?"on":""}">${v}</button>`).join("")}</div></div>`).join("");
 }
-function renderDanas(){renderTop();renderHabits();renderMeals();renderWorkout();renderMind()}
+function tasksOf(s){
+  const d=day(s);
+  if(!d.t){d.t=[];
+    if(s===TODAY()){let p=addD(s,-1);for(let i=0;i<14&&p>=START;i++){const q=peek(p);if(q.t){d.t=q.t.filter(x=>!x.ok).map(x=>({n:x.n,ok:false,od:x.od||p}));break}p=addD(p,-1)}
+      if(d.t.length)save()}}
+  return d.t;
+}
+function renderTasks(){
+  const t=tasksOf(cur),done=t.filter(x=>x.ok).length;
+  document.getElementById("tTitle").textContent=t.length?`Obaveze danas · ${done}/${t.length}`:"Obaveze danas";
+  document.getElementById("tasks").innerHTML=t.map((x,i)=>`<div class="task ${x.ok?"on":""}"><button class="tk" data-t="${i}" aria-label="Označi"><span class="box">${CHECK}</span><span>${x.n.replace(/</g,"&lt;")}${x.od&&x.od!==cur?`<small>preneto od ${parse(x.od).getDate()}. ${MN[parse(x.od).getMonth()]}</small>`:""}</span></button><button class="tx" data-tx="${i}" aria-label="Obriši">×</button></div>`).join("")+
+   `<form class="tadd" id="tForm"><label for="tIn" class="sr">Nova obaveza</label><input id="tIn" placeholder="Dodaj obavezu…" autocomplete="off"><button class="btn" type="submit">Dodaj</button></form>`+
+   (t.length?"":`<div class="note" style="margin-top:8px">Upiši šta danas moraš da uradiš. Šta ne završiš, sutra se samo prebaci.</div>`);
+}
+document.addEventListener("submit",e=>{if(e.target.id!=="tForm")return;e.preventDefault();const i=document.getElementById("tIn"),v=i.value.trim();if(!v)return;tasksOf(cur).push({n:v,ok:false});save();renderTasks();document.getElementById("tIn").focus()});
+function renderDanas(){renderTop();renderHabits();renderTasks();renderMeals();renderWorkout();renderMind()}
 
 document.addEventListener("click",e=>{
   const h=e.target.closest("[data-h]");
@@ -367,6 +410,10 @@ document.addEventListener("click",e=>{
     save();h.classList.toggle("on",d.h[id]);renderTop();renderMeals();
     if(d.h[id]&&pctOf(cur)===100&&was<100){confetti();toast("🔥 100%! Dan zatvoren.")}
     return}
+  const tk=e.target.closest("[data-t]");
+  if(tk){const t=tasksOf(cur)[+tk.dataset.t];t.ok=!t.ok;if(navigator.vibrate)navigator.vibrate(t.ok?18:8);save();renderTasks();if(t.ok)toast("✔ "+t.n);return}
+  const tx=e.target.closest("[data-tx]");
+  if(tx){tasksOf(cur).splice(+tx.dataset.tx,1);save();renderTasks();return}
   const m=e.target.closest("[data-m]");
   if(m){day(cur).m[m.dataset.m]=+m.dataset.v;save();renderMind();if(navigator.vibrate)navigator.vibrate(6);return}
   const wd=e.target.closest("[data-d]");
@@ -460,7 +507,7 @@ function renderMer(){
 /* ================= SYNC ================= */
 let syncT;
 function queueSync(){if(!SYNC_URL)return;clearTimeout(syncT);syncT=setTimeout(()=>{
-  fetch(SYNC_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({app:APP_NAME,ts:Date.now(),data:S})}).catch(()=>{})},1500)}
+  fetch(SYNC_URL,{method:"POST",headers:{"Title":"stanje","Priority":"1"},body:JSON.stringify({d:TODAY(),h:peek(TODAY()).h,t:(peek(TODAY()).t||[]),r:peek(TODAY()).r,m:peek(TODAY()).m,mer:S.mer.slice(-1)})}).catch(()=>{})},1500)}
 
 /* ================= EFEKTI ================= */
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
