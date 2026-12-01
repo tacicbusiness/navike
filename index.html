@@ -287,7 +287,7 @@ nav button.on{color:var(--acc)}
 <script>
 /* ================= PODEŠAVANJA ================= */
 const APP_NAME="UNFAZED";
-const APP_VER="2026.12.02-3";
+const APP_VER="2026.12.02-4";
 const INBOX="https://ntfy.sh/unfz-in-5d8a2f71c9e04b36"; // poruke za Claude-a (PC ih skuplja) // menja se uz version.json pri svakoj izmeni
 const SYNC_URL="https://ntfy.sh/unfz-7c41e9b2a85d3f60"; // stanje dana -> bot UNFAZED (cita ga uvece)
 const START="2026-12-01";
@@ -623,6 +623,15 @@ function confetti(){
 document.querySelectorAll(".brand").forEach(b=>b.textContent=APP_NAME);
 document.title=APP_NAME.charAt(0)+APP_NAME.slice(1).toLowerCase();
 renderDanas();
+/* ===== obaveze od Claude-a (tasks.json) ===== */
+async function pullTasks(){
+  try{const r=await fetch("tasks.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+    const td=TODAY(),list=j[td]||[];if(!list.length)return;
+    const t=tasksOf(td),d=day(td);d.ci=d.ci||[];let ch=false;
+    for(const n of list){if(d.ci.includes(n))continue;d.ci.push(n);ch=true;if(!t.some(x=>x.n===n))t.push({n,ok:false})}
+    if(ch){save();if(cur===td)renderTasks()}}catch(e){}
+}
+pullTasks();document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullTasks()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* ===== provera nove verzije ===== */
 async function checkVer(){
