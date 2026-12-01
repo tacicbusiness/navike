@@ -154,6 +154,16 @@ nav button.on{color:var(--acc)}
 .upd b{display:block;color:var(--txt);font-size:14px}
 .upd .btn{width:auto;height:44px;padding:0 16px}
 .updx{width:36px;height:44px;font-size:22px;color:var(--dim)}
+.kat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.kb{height:36px;padding:0 14px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:600}
+.kb.on{background:var(--acc);border-color:var(--acc);color:#101210}
+#msgIn{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:12px;font-size:16px;line-height:1.45;resize:vertical;margin-bottom:10px;color:var(--txt);font-family:inherit}
+#msgIn:focus{outline:2px solid var(--acc)}
+.msg{padding:12px 0;border-top:1px solid var(--line)}
+.msg:first-child{border-top:0}
+.msg .mh{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.msg .st{margin-left:auto}
+.msg .mt{margin-top:6px;font-size:14px;line-height:1.45}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -232,6 +242,23 @@ nav button.on{color:var(--acc)}
     </div>
   </section>
 
+  <!-- CLAUDE -->
+  <section class="view" id="v-claude">
+    <div class="brand">UNFAZED</div>
+    <h1>Piši Claude-u</h1>
+    <div class="sub">Promena u treningu, ishrani ili nova ideja. Stiže pravo kod njega.</div>
+    <h2>Nova poruka</h2>
+    <div class="card">
+      <div class="kat" id="katBox"></div>
+      <label for="msgIn" class="sr">Poruka</label>
+      <textarea id="msgIn" rows="5" placeholder="Npr. Danas sam za doručak jeo sredin doručak. Čučanj 10×60 kg + 4…"></textarea>
+      <button class="btn" id="msgSend">Pošalji Claude-u</button>
+      <div class="note" style="margin-top:10px">Claude poruku vidi kad sledeći put radi, a bot ti na Telegramu potvrdi da je stigla.</div>
+    </div>
+    <h2>Poslato</h2>
+    <div class="card" id="msgList"></div>
+  </section>
+
   <!-- MERENJA -->
   <section class="view" id="v-mer">
     <div class="brand">UNFAZED</div>
@@ -253,13 +280,15 @@ nav button.on{color:var(--acc)}
   <button class="on" data-v="danas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Danas</button>
   <button data-v="mesec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Mesec</button>
   <button data-v="mer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Merenja</button>
+  <button data-v="claude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>Claude</button>
   <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 9.5v5M21 9.5v5M6.5 4v16M17.5 4v16"/></svg>Plan</button>
 </div></nav>
 
 <script>
 /* ================= PODEŠAVANJA ================= */
 const APP_NAME="UNFAZED";
-const APP_VER="2026.12.01-5"; // menja se uz version.json pri svakoj izmeni
+const APP_VER="2026.12.02-1";
+const INBOX="https://ntfy.sh/unfz-in-5d8a2f71c9e04b36"; // poruke za Claude-a (PC ih skuplja) // menja se uz version.json pri svakoj izmeni
 const SYNC_URL="https://ntfy.sh/unfz-7c41e9b2a85d3f60"; // stanje dana -> bot UNFAZED (cita ga uvece)
 const START="2026-12-01";
 
@@ -467,7 +496,7 @@ document.addEventListener("click",e=>{
   const nv=e.target.closest("nav button");
   if(nv){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===nv));
     document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+nv.dataset.v));
-    ({danas:renderDanas,mesec:renderMesec,plan:renderPlan,mer:renderMer})[nv.dataset.v]();scrollTo(0,0);return}
+    ({danas:renderDanas,mesec:renderMesec,plan:renderPlan,mer:renderMer,claude:renderClaude})[nv.dataset.v]();scrollTo(0,0);return}
 });
 document.addEventListener("input",e=>{
   const i=e.target.closest("[data-ex]");if(!i)return;
@@ -549,6 +578,27 @@ function renderMer(){
   }else document.getElementById("merChart").innerHTML=`<div class="note">Posle prvog merenja ovde se pojavljuje grafik.</div>`;
   document.getElementById("merList").innerHTML=L.length?L.slice().reverse().map(m=>`<div class="mrow"><span>${parse(m.d).getDate()}. ${MN[parse(m.d).getMonth()]}</span><span>${m.kg} kg${m.st?" · "+m.st+" cm":""}${m.ph?" · 📸":""}</span></div>`).join(""):`<div class="note">Još nema merenja.</div>`;
 }
+
+/* ================= CLAUDE ================= */
+const KATS=["Trening","Ishrana","Ideja","Obaveza","Ostalo"];let kat="Trening";
+function renderClaude(){
+  document.getElementById("katBox").innerHTML=KATS.map(k=>`<button class="kb ${k===kat?"on":""}" data-kat="${k}">${k}</button>`).join("");
+  const L=(S.msgs||[]).slice().reverse();
+  document.getElementById("msgList").innerHTML=L.length?L.map(m=>`<div class="msg"><div class="mh"><span class="tag">${m.k}</span><span>${parse(m.d).getDate()}. ${MN[parse(m.d).getMonth()]} · ${m.t}</span><span class="st">${m.ok?"✓ poslato":"⏳ čeka internet"}</span></div><div class="mt">${m.x.replace(/</g,"&lt;").replace(/\n/g,"<br>")}</div></div>`).join(""):`<div class="note">Još nisi ništa poslao.</div>`;
+}
+async function sendMsg(m){
+  try{const r=await fetch(INBOX,{method:"POST",headers:{"Title":"poruka","Priority":"1"},body:JSON.stringify({id:m.id,d:m.d,t:m.t,k:m.k,x:m.x})});m.ok=r.ok}catch(e){m.ok=false}
+  save();if(document.getElementById("v-claude").classList.contains("on"))renderClaude();return m.ok;
+}
+document.addEventListener("click",e=>{const k=e.target.closest("[data-kat]");if(k){kat=k.dataset.kat;renderClaude()}});
+document.getElementById("msgSend").onclick=async()=>{
+  const i=document.getElementById("msgIn"),x=i.value.trim();if(!x){toast("Napiši poruku");return}
+  const n=new Date(),m={id:Date.now().toString(36),d:TODAY(),t:pad(n.getHours())+":"+pad(n.getMinutes()),k:kat,x,ok:false};
+  S.msgs=S.msgs||[];S.msgs.push(m);i.value="";save();renderClaude();
+  toast(await sendMsg(m)?"📨 Poslato Claude-u":"Nema interneta, šaljem kasnije");
+};
+// ponovo pošalji neposlate kad se app otvori
+setTimeout(()=>{(S.msgs||[]).filter(m=>!m.ok).forEach(sendMsg)},2000);
 
 /* ================= SYNC ================= */
 let syncT;
