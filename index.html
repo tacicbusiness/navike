@@ -287,7 +287,7 @@ nav button.on{color:var(--acc)}
 <script>
 /* ================= PODEŠAVANJA ================= */
 const APP_NAME="UNFAZED";
-const APP_VER="2026.12.02-1";
+const APP_VER="2026.12.02-2";
 const INBOX="https://ntfy.sh/unfz-in-5d8a2f71c9e04b36"; // poruke za Claude-a (PC ih skuplja) // menja se uz version.json pri svakoj izmeni
 const SYNC_URL="https://ntfy.sh/unfz-7c41e9b2a85d3f60"; // stanje dana -> bot UNFAZED (cita ga uvece)
 const START="2026-12-01";
@@ -323,7 +323,11 @@ const WO={
  0:{k:"Odmor + meal prep",c:"var(--acc)",ex:[["Meal prep","6–8 kutija","Piletina/junetina + pirinač/krompir"],["Šetnja","30–60 min",""]]}
 };
 // Trčanje: 2 km -> 5 km do Nove godine, lagano (tempo za pričanje)
-function runKm(s){const n=Math.round((parse(s)-parse(START))/864e5);return n<7?2:n<14?3:n<21?4:n<28?4.5:5}
+// Trčanje 3x nedeljno (Pon/Sre/Sub, nikad posle nogu) do 5 km za Novu godinu
+const RUN_DAYS=[1,3,6];
+const runDay=s=>RUN_DAYS.includes(parse(s).getDay());
+function runKm(s){const n=Math.round((parse(s)-parse(START))/864e5);return n<7?"2,5–3":n<14?"3 bez stajanja":n<21?"3,5–4":n<28?"4–4,5":"5"}
+const hasH=(s,id)=>!!peek(s).h[id]||(id==="trcanje"&&!runDay(s));
 const REPS_EX=["Zgibovi","Chin-up (uski zgib)","Benč ili sklekovi","Propadanja","Čučanj","Bugarski čučanj"];
 
 // Jelovnik: po datumu, a za ostale dane šablon
@@ -354,7 +358,7 @@ let cur=TODAY();
 
 const day=s=>(S.days[s]=S.days[s]||{h:{},m:{},r:{}});
 const peek=s=>S.days[s]||{h:{},m:{},r:{}};
-const score=s=>{const h=peek(s).h;let n=0;HABITS.forEach(x=>{if(h[x.id])n++});return n};
+const score=s=>{const h=peek(s).h;let n=0;HABITS.forEach(x=>{if(hasH(s,x.id))n++});return n};
 const pctOf=s=>Math.round(score(s)/HABITS.length*100);
 const ok=s=>pctOf(s)>=70;
 
@@ -377,8 +381,8 @@ const CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
 function renderHabits(){
   const d=peek(cur),w=WO[parse(cur).getDay()];
   const html=g=>HABITS.filter(x=>x.g===g).map(x=>{
-    const sub=x.id==="trening"?w.k:x.id==="trcanje"?`Danas ${String(runKm(cur)).replace(".",",")} km lagano · cilj 5 km do Nove godine`:x.s;
-    return `<button class="hab ${d.h[x.id]?"on":""}" data-h="${x.id}" style="--c:${x.c}"><span class="hd"><span class="dot"></span><span class="box">${CHECK}</span></span><span class="t">${x.n}<small>${sub}</small></span></button>`}).join("");
+    const sub=x.id==="trening"?w.k:x.id==="trcanje"?(runDay(cur)?`Danas ${runKm(cur)} km lagano · 9–9,5 km/h`:"Danas odmor (trčiš Pon, Sre, Sub)"):x.s;
+    return `<button class="hab ${hasH(cur,x.id)?"on":""}" data-h="${x.id}" style="--c:${x.c}"><span class="hd"><span class="dot"></span><span class="box">${CHECK}</span></span><span class="t">${x.n}<small>${sub}</small></span></button>`}).join("");
   document.getElementById("hJutro").innerHTML=html("jutro");
   document.getElementById("hIsh").innerHTML=html("ish");
   document.getElementById("hTr").innerHTML=html("tr");
@@ -472,7 +476,7 @@ document.addEventListener("click",e=>{
   const h=e.target.closest("[data-h]");
   if(h){const d=day(cur),id=h.dataset.h,was=pctOf(cur);d.h[id]=!d.h[id];
     if(navigator.vibrate)navigator.vibrate(d.h[id]?18:8);
-    save();h.classList.toggle("on",d.h[id]);renderTop();renderMeals();
+    save();h.classList.toggle("on",hasH(cur,id));renderTop();renderMeals();
     if(d.h[id]&&pctOf(cur)===100&&was<100){confetti();toast("🔥 100%! Dan zatvoren.")}
     return}
   const mo=e.target.closest("[data-mok]");
@@ -517,14 +521,14 @@ function renderMesec(){
   const groups=[];ds.forEach(s=>{const w=wkOf(s);groups[w]=(groups[w]||0)+1});
   let h=`<table class="g"><tr><th></th>${groups.map((n,i)=>`<th class="wk" colspan="${n}" style="background:${WKC[i]}">NED ${i+1}</th>`).join("")}</tr>`;
   h+=`<tr><th></th>${ds.map(s=>`<th>${parse(s).getDate()}</th>`).join("")}</tr>`;
-  HABITS.forEach(x=>{h+=`<tr><td class="hn">${x.em} ${x.n}</td>${ds.map(s=>{const on=peek(s).h[x.id];return `<td class="c ${on?"on":""} ${s>td||s<START?"fut":""}" style="--c:${WKC[wkOf(s)]}"></td>`}).join("")}</tr>`});
+  HABITS.forEach(x=>{h+=`<tr><td class="hn">${x.em} ${x.n}</td>${ds.map(s=>{const on=hasH(s,x.id);return `<td class="c ${on?"on":""} ${s>td||s<START?"fut":""}" style="--c:${WKC[wkOf(s)]}"></td>`}).join("")}</tr>`});
   h+=`<tr class="pr"><td class="hn" style="font-size:11px;color:var(--mut)">Napredak</td>${ds.map(s=>`<td>${s<=td&&s>=START?pctOf(s):""}</td>`).join("")}</tr></table>`;
   document.getElementById("grid").innerHTML=h;
   // area grafik
   const past=ds.filter(s=>s<=td&&s>=START);
   document.getElementById("area").innerHTML=lineChart([{c:"#C8FF3D",v:ds.map(s=>s<=td&&s>=START?pctOf(s):null),fill:true}],100,"%")+`<div class="legend"><span><i style="background:#C8FF3D"></i>% urađenog po danu</span></div>`;
   // bars
-  document.getElementById("bars").innerHTML=HABITS.map(x=>{const n=past.filter(s=>peek(s).h[x.id]).length,p=past.length?Math.round(n/past.length*100):0;
+  document.getElementById("bars").innerHTML=HABITS.map(x=>{const n=past.filter(s=>hasH(s,x.id)).length,p=past.length?Math.round(n/past.length*100):0;
     const col=p>=80?"var(--acc)":p>=50?"#E8E3A0":"var(--red)";
     return `<div class="b"><span class="l">${x.em} ${x.n}</span><span class="tr"><span class="fl" style="display:block;width:${p}%;background:${col}"></span></span><span class="v">${p}%</span></div>`}).join("")||"";
   // mood

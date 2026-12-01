@@ -22,7 +22,8 @@ MN = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "sept
 
 today = now.date(); ds = today.isoformat()
 n = (today - START).days
-km = 2 if n < 7 else 3 if n < 14 else 4 if n < 21 else 4.5 if n < 28 else 5
+km = "2,5–3" if n < 7 else "3 bez stajanja" if n < 14 else "3,5–4" if n < 21 else "4–4,5" if n < 28 else "5"
+run_day = today.weekday() in (0, 2, 5)  # Pon, Sre, Sub
 wo = WO.get(str((today.weekday() + 1) % 7), "")
 
 def poll():
@@ -57,7 +58,7 @@ def send(text):
     data = urllib.parse.urlencode({"chat_id": CHAT, "text": text, "parse_mode": "HTML"}).encode()
     print(json.load(urllib.request.urlopen(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data)).get("ok"))
 
-kms = str(km).replace(".", ",")
+kms = km
 if mode == "jutro":
     msgs = poll()
     mo = msgs[-1].get("mo", {}) if msgs else {}
@@ -66,7 +67,7 @@ if mode == "jutro":
          "", "Mirno. Uporno. Svaki dan.", "",
          "☀️ Ustao u 7? Prvo čaša mlake vode sa limunom, pa skincare.",
          f"🏋️ Trening: <b>{wo}</b>",
-         f"🏃 Trčanje: <b>{kms} km</b> lagano (cilj 5 km do Nove godine)",
+         (f"🏃 Trčanje: <b>{kms} km</b> lagano, 9–9,5 km/h (cilj 5 km do Nove godine)" if run_day else "🏃 Danas bez trčanja (Pon, Sre, Sub)"),
          "💊 Kreatin 5 g · 💧 3 L vode · 🚶 8.000 koraka"]
     if m:
         t += ["", "🍽 Danas jedeš:", f"13h · {m[0]}", f"17h · {m[1]}", f"21h · {m[2]}"]
@@ -78,7 +79,7 @@ else:
         send("🌙 <b>UNFAZED.</b> Danas u aplikaciji nema nijedne kvačice.\n\nAko si radio, čekiraj sada. Ako nisi, imaš još vremena za minimum: 20 min treninga, skincare i san na vreme.\n\nNikad 2 dana zaredom. 👉 https://tacicbusiness.github.io/navike/")
         sys.exit(0)
     h = st.get("h", {})
-    left = [name for hid, name in HABITS if not h.get(hid)]
+    left = [name for hid, name in HABITS if not h.get(hid) and not (hid == "trcanje" and not run_day)]
     done = len(HABITS) - len(left)
     pct = round(done / len(HABITS) * 100)
     tasks = [x["n"] for x in st.get("t", []) if not x.get("ok")]
