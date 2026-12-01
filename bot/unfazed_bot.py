@@ -25,6 +25,19 @@ n = (today - START).days
 km = 2 if n < 7 else 3 if n < 14 else 4 if n < 21 else 4.5 if n < 28 else 5
 wo = WO.get(str((today.weekday() + 1) % 7), "")
 
+def poll():
+    try:
+        r = urllib.request.urlopen(f"https://ntfy.sh/{TOPIC}/json?poll=1&since=24h", timeout=20).read().decode()
+        out = []
+        for line in r.splitlines():
+            m = json.loads(line)
+            if m.get("event") == "message":
+                try: out.append(json.loads(m["message"]))
+                except Exception: pass
+        return out
+    except Exception as e:
+        print("ntfy greska", e); return []
+
 def state():
     try:
         r = urllib.request.urlopen(f"https://ntfy.sh/{TOPIC}/json?poll=1&since=24h", timeout=20).read().decode()
@@ -46,7 +59,9 @@ def send(text):
 
 kms = str(km).replace(".", ",")
 if mode == "jutro":
-    m = MENU.get(ds)
+    msgs = poll()
+    mo = msgs[-1].get("mo", {}) if msgs else {}
+    m = tuple(x[0] for x in mo[ds]) if ds in mo else MENU.get(ds)
     t = [f"<b>UNFAZED.</b> {DN[today.weekday()]}, {today.day}. {MN[today.month-1]}",
          "", "Mirno. Uporno. Svaki dan.", "",
          "☀️ Ustao u 7? Prvo čaša mlake vode sa limunom, pa skincare.",

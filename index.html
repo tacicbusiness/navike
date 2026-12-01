@@ -137,12 +137,30 @@ nav button.on{color:var(--acc)}
 .tadd{display:flex;gap:8px;margin-top:12px}
 .tadd input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-size:16px}
 .tadd .btn{width:auto;padding:0 18px;height:48px}
+.meal.done .w{color:var(--mut)}
+.meal .w{flex:1;min-width:0}
+.meal .je{display:block;color:var(--acc);font-weight:600}
+.meal s{color:var(--dim)}
+.mb{display:flex;gap:6px;margin-top:8px}
+.mbtn{height:36px;padding:0 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--txt)}
+.mbtn.on{background:var(--acc);border-color:var(--acc);color:#101210}
+.alt{margin-top:10px}
+.chips{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.chip{text-align:left;padding:10px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--txt)}
+.chip b{color:var(--acc);margin-right:4px}
+.upd{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:60;max-width:536px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--acc);border-radius:16px;padding:12px 12px 12px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:fade .3s}
+.upd[hidden]{display:none}
+.upd>div{flex:1;min-width:0;font-size:13px;color:var(--mut)}
+.upd b{display:block;color:var(--txt);font-size:14px}
+.upd .btn{width:auto;height:44px;padding:0 16px}
+.updx{width:36px;height:44px;font-size:22px;color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
 <canvas id="confetti"></canvas>
 <div class="toast" id="toast"></div>
+<div class="upd" id="upd" hidden><div><b>Nova verzija UNFAZED</b><span id="updTxt">Nova verzija je spremna.</span></div><button class="btn" id="updBtn">Ažuriraj</button><button class="updx" id="updX" aria-label="Kasnije">×</button></div>
 
 <div class="wrap">
   <!-- DANAS -->
@@ -241,6 +259,7 @@ nav button.on{color:var(--acc)}
 <script>
 /* ================= PODEŠAVANJA ================= */
 const APP_NAME="UNFAZED";
+const APP_VER="2026.12.01-5"; // menja se uz version.json pri svakoj izmeni
 const SYNC_URL="https://ntfy.sh/unfz-7c41e9b2a85d3f60"; // stanje dana -> bot UNFAZED (cita ga uvece)
 const START="2026-12-01";
 
@@ -361,12 +380,27 @@ function renderTop(){
   else if(cur===t&&p===100)a.innerHTML=`<div class="alert grn">✅ Dan je zatvoren 100%. Tako se gradi forma.</div>`;
   else a.innerHTML="";
 }
+const MEAL_IDS=["dorucak","rucak","vecera"],MEAL_NM=["Doručak","Ručak","Večera"];
+const menuFor=x=>(S.mo&&S.mo[x])||MENU[x]||null;
+let openMeal=-1;
 function renderMeals(){
-  const m=MENU[cur]||MENU_DEF,d=peek(cur);
-  const ids=["dorucak","rucak","vecera"],nm=["Doručak","Ručak","Večera"];
-  document.getElementById("meals").innerHTML=m.map((x,i)=>`<div class="meal"><div class="tm">${MEAL_T[i]}</div><div class="w">${d.h[ids[i]]?"✅ ":""}${x[0]}<small>${nm[i]}</small></div></div>`).join("")+
-  (MENU[cur]?"":`<div class="note" style="margin-top:8px">Jelovnik za ovaj dan dogovaramo sa Claude-om.</div>`);
+  const m=menuFor(cur)||MENU_DEF,d=peek(cur),je=d.je||{};
+  document.getElementById("meals").innerHTML=m.map((x,i)=>{
+    const on=!!d.h[MEAL_IDS[i]],eaten=je[i];
+    let alt="";
+    if(openMeal===i){
+      const opts=[];for(let k=1;k<=7;k++){const o=addD(cur,k),om=menuFor(o);if(om&&om[i][0]!==x[0])opts.push(`<button class="chip" data-swap="${i}|${o}"><b>${DS[parse(o).getDay()]} ${parse(o).getDate()}.</b> ${om[i][0]}</button>`)}
+      alt=`<div class="alt">${opts.length?`<div class="note">Jeo si obrok iz drugog dana? Izaberi ga i zameniću ih:</div><div class="chips">${opts.join("")}</div>`:""}
+        <form class="tadd" data-mf="${i}"><label for="mIn${i}" class="sr">Šta si jeo</label><input id="mIn${i}" placeholder="Ili upiši šta si jeo…" autocomplete="off" value="${eaten?eaten.replace(/"/g,"&quot;"):""}"><button class="btn" type="submit">Sačuvaj</button></form></div>`;
+    }
+    return `<div class="meal ${on?"done":""}"><div class="tm">${MEAL_T[i]}</div><div class="w">${eaten?`<s>${x[0]}</s><span class="je">Pojeo: ${eaten.replace(/</g,"&lt;")}</span>`:x[0]}<small>${MEAL_NM[i]}</small>
+      <div class="mb"><button class="mbtn ${on?"on":""}" data-mok="${i}">${on?"✓ Pojeo":"Pojeo"}</button><button class="mbtn" data-malt="${i}">${openMeal===i?"Zatvori":"Drugo"}</button></div>${alt}</div></div>`}).join("")+
+  (menuFor(cur)?"":`<div class="note" style="margin-top:8px">Jelovnik za ovaj dan dogovaramo sa Claude-om.</div>`);
 }
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-mf]");if(!f)return;e.preventDefault();
+  const i=+f.dataset.mf,v=f.querySelector("input").value.trim(),d=day(cur);d.je=d.je||{};
+  if(v){d.je[i]=v;d.h[MEAL_IDS[i]]=true}else delete d.je[i];
+  openMeal=-1;save();renderMeals();renderHabits();renderTop();toast(v?"🍽 Upisano":"Obrisano")});
 function lastReps(name,before){
   let s=addD(before,-1);
   for(let i=0;i<60&&s>=START;i++){const r=peek(s).r[name];if(r&&r.some(v=>v))return r;s=addD(s,-1)}
@@ -412,6 +446,16 @@ document.addEventListener("click",e=>{
     save();h.classList.toggle("on",d.h[id]);renderTop();renderMeals();
     if(d.h[id]&&pctOf(cur)===100&&was<100){confetti();toast("🔥 100%! Dan zatvoren.")}
     return}
+  const mo=e.target.closest("[data-mok]");
+  if(mo){const i=+mo.dataset.mok,d=day(cur);d.h[MEAL_IDS[i]]=!d.h[MEAL_IDS[i]];if(navigator.vibrate)navigator.vibrate(15);save();renderMeals();renderHabits();renderTop();return}
+  const ma=e.target.closest("[data-malt]");
+  if(ma){const i=+ma.dataset.malt;openMeal=openMeal===i?-1:i;renderMeals();return}
+  const sw=e.target.closest("[data-swap]");
+  if(sw){const[i,o]=sw.dataset.swap.split("|"),k=+i;S.mo=S.mo||{};
+    const a=JSON.parse(JSON.stringify(menuFor(cur)||MENU_DEF)),b=JSON.parse(JSON.stringify(menuFor(o)));
+    const t=a[k];a[k]=b[k];b[k]=t;S.mo[cur]=a;S.mo[o]=b;
+    const d=day(cur);d.h[MEAL_IDS[k]]=true;if(d.je)delete d.je[k];
+    openMeal=-1;save();renderMeals();renderHabits();renderTop();toast(`🔁 Zamenjeno sa ${DS[parse(o).getDay()]}`);return}
   const tk=e.target.closest("[data-t]");
   if(tk){const t=tasksOf(cur)[+tk.dataset.t];t.ok=!t.ok;if(navigator.vibrate)navigator.vibrate(t.ok?18:8);save();renderTasks();if(t.ok)toast("✔ "+t.n);return}
   const tx=e.target.closest("[data-tx]");
@@ -509,7 +553,7 @@ function renderMer(){
 /* ================= SYNC ================= */
 let syncT;
 function queueSync(){if(!SYNC_URL)return;clearTimeout(syncT);syncT=setTimeout(()=>{
-  fetch(SYNC_URL,{method:"POST",headers:{"Title":"stanje","Priority":"1"},body:JSON.stringify({d:TODAY(),h:peek(TODAY()).h,t:(peek(TODAY()).t||[]),r:peek(TODAY()).r,m:peek(TODAY()).m,mer:S.mer.slice(-1)})}).catch(()=>{})},1500)}
+  fetch(SYNC_URL,{method:"POST",headers:{"Title":"stanje","Priority":"1"},body:JSON.stringify({d:TODAY(),h:peek(TODAY()).h,t:(peek(TODAY()).t||[]),r:peek(TODAY()).r,m:peek(TODAY()).m,je:peek(TODAY()).je||{},mo:S.mo||{},mer:S.mer.slice(-1)})}).catch(()=>{})},1500)}
 
 /* ================= EFEKTI ================= */
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
@@ -525,6 +569,20 @@ document.querySelectorAll(".brand").forEach(b=>b.textContent=APP_NAME);
 document.title=APP_NAME.charAt(0)+APP_NAME.slice(1).toLowerCase();
 renderDanas();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ===== provera nove verzije ===== */
+async function checkVer(){
+  try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+    if(j.v&&j.v!==APP_VER){document.getElementById("upd").hidden=false;document.getElementById("updTxt").textContent=j.n||"Nova verzija je spremna."}}catch(e){}
+}
+document.getElementById("updBtn").onclick=async e=>{
+  e.currentTarget.textContent="Ažuriram…";
+  try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(_){}
+  try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(_){}
+  try{await fetch("./?t="+Date.now(),{cache:"reload"});await fetch("index.html",{cache:"reload"})}catch(_){}
+  location.reload();
+};
+document.getElementById("updX").onclick=()=>{document.getElementById("upd").hidden=true};
+checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});
 </script>
 </body>
 </html>
