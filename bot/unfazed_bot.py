@@ -49,7 +49,7 @@ if mode == "jutro":
     m = MENU.get(ds)
     t = [f"<b>UNFAZED.</b> {DN[today.weekday()]}, {today.day}. {MN[today.month-1]}",
          "", "Mirno. Uporno. Svaki dan.", "",
-         "☀️ Prvo: čaša mlake vode sa limunom, pa skincare.",
+         "☀️ Ustao u 7? Prvo čaša mlake vode sa limunom, pa skincare.",
          f"🏋️ Trening: <b>{wo}</b>",
          f"🏃 Trčanje: <b>{kms} km</b> lagano (cilj 5 km do Nove godine)",
          "💊 Kreatin 5 g · 💧 3 L vode · 🚶 8.000 koraka"]
@@ -68,7 +68,7 @@ else:
     pct = round(done / len(HABITS) * 100)
     tasks = [x["n"] for x in st.get("t", []) if not x.get("ok")]
     if not left and not tasks:
-        send(f"🔥 <b>UNFAZED.</b> {done}/{len(HABITS)}, dan zatvoren 100%.\n\nTako se gradi. Sad skincare, telefon dole i spavanje.")
+        send(f"🔥 <b>UNFAZED.</b> {done}/{len(HABITS)}, dan zatvoren 100%.\n\nTako se gradi. Sad skincare, telefon dole i u krevet do ponoći.")
     else:
         t = [f"🌙 <b>UNFAZED.</b> Danas: <b>{done}/{len(HABITS)}</b> ({pct}%)"]
         if left: t += ["", "Nije čekirano:"] + [f"▫️ {x}" for x in left]
