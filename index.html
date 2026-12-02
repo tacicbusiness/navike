@@ -324,8 +324,8 @@ const WO={
  0:{k:"Odmor + meal prep",c:"var(--acc)",ex:[["Meal prep","6–8 kutija","Piletina/junetina + pirinač/krompir"],["Šetnja","30–60 min",""]]}
 };
 // Trčanje: 2 km -> 5 km do Nove godine, lagano (tempo za pričanje)
-// Trčanje 3x nedeljno (Pon/Sre/Sub, nikad posle nogu) do 5 km za Novu godinu
-const RUN_DAYS=[1,3,6];
+// Trčanje 3x nedeljno (Pon/Čet/Sub, ne posle nogu ni boksa) do 5 km za Novu godinu
+const RUN_DAYS=[1,4,6];
 const runDay=s=>RUN_DAYS.includes(parse(s).getDay());
 function runKm(s){const n=Math.round((parse(s)-parse(START))/864e5);return n<7?"2,5–3":n<14?"3 bez stajanja":n<21?"3,5–4":n<28?"4–4,5":"5"}
 const hasH=(s,id)=>!!peek(s).h[id]||(id==="trcanje"&&!runDay(s));
@@ -382,7 +382,7 @@ const CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
 function renderHabits(){
   const d=peek(cur),w=WO[parse(cur).getDay()];
   const html=g=>HABITS.filter(x=>x.g===g).map(x=>{
-    const sub=x.id==="trening"?w.k:x.id==="trcanje"?(runDay(cur)?`Danas ${runKm(cur)} km lagano · 9–9,5 km/h`:"Danas odmor (trčiš Pon, Sre, Sub)"):x.s;
+    const sub=x.id==="trening"?w.k:x.id==="trcanje"?(runDay(cur)?`Danas ${runKm(cur)} km lagano · 9–9,5 km/h`:"Danas odmor (trčiš Pon, Čet, Sub)"):x.s;
     return `<button class="hab ${hasH(cur,x.id)?"on":""}" data-h="${x.id}" style="--c:${x.c}"><span class="hd"><span class="dot"></span><span class="box">${CHECK}</span></span><span class="t">${x.n}<small>${sub}</small></span></button>`}).join("");
   document.getElementById("hJutro").innerHTML=html("jutro");
   document.getElementById("hIsh").innerHTML=html("ish");

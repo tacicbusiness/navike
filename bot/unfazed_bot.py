@@ -23,7 +23,7 @@ MN = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "sept
 today = now.date(); ds = today.isoformat()
 n = (today - START).days
 km = "2,5–3" if n < 7 else "3 bez stajanja" if n < 14 else "3,5–4" if n < 21 else "4–4,5" if n < 28 else "5"
-run_day = today.weekday() in (0, 2, 5)  # Pon, Sre, Sub
+run_day = today.weekday() in (0, 3, 5)  # Pon, Čet, Sub
 wo = WO.get(str((today.weekday() + 1) % 7), "")
 
 def poll():
@@ -67,7 +67,7 @@ if mode == "jutro":
          "", "Mirno. Uporno. Svaki dan.", "",
          "☀️ Ustao u 7? Prvo čaša mlake vode sa limunom, pa skincare.",
          f"🏋️ Trening: <b>{wo}</b>",
-         (f"🏃 Trčanje: <b>{kms} km</b> lagano, 9–9,5 km/h (cilj 5 km do Nove godine)" if run_day else "🏃 Danas bez trčanja (Pon, Sre, Sub)"),
+         (f"🏃 Trčanje: <b>{kms} km</b> lagano, 9–9,5 km/h (cilj 5 km do Nove godine)" if run_day else "🏃 Danas bez trčanja (Pon, Čet, Sub)"),
          "💊 Kreatin 5 g · 💧 3 L vode · 🚶 8.000 koraka"]
     if m:
         t += ["", "🍽 Danas jedeš:", f"13h · {m[0]}", f"17h · {m[1]}", f"21h · {m[2]}"]
