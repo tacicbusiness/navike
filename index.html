@@ -287,7 +287,7 @@ nav button.on{color:var(--acc)}
 <script>
 /* ================= PODEŠAVANJA ================= */
 const APP_NAME="UNFAZED";
-const APP_VER="2026.12.02-4";
+const APP_VER="2026.12.06-1";
 const INBOX="https://ntfy.sh/unfz-in-5d8a2f71c9e04b36"; // poruke za Claude-a (PC ih skuplja) // menja se uz version.json pri svakoj izmeni
 const SYNC_URL="https://ntfy.sh/unfz-7c41e9b2a85d3f60"; // stanje dana -> bot UNFAZED (cita ga uvece)
 const START="2026-12-01";
@@ -459,7 +459,7 @@ function renderMind(){
 function tasksOf(s){
   const d=day(s);
   if(!d.t){d.t=[];
-    if(s===TODAY()){let p=addD(s,-1);for(let i=0;i<14&&p>=START;i++){const q=peek(p);if(q.t){d.t=q.t.filter(x=>!x.ok).map(x=>({n:x.n,ok:false,od:x.od||p}));break}p=addD(p,-1)}
+    if(s===TODAY()){let p=addD(s,-1);for(let i=0;i<14&&p>=START;i++){const q=peek(p);if(q.t){d.t=q.t.filter(x=>!x.ok&&!x.c).map(x=>({n:x.n,ok:false,od:x.od||p}));break}p=addD(p,-1)}
       if(d.t.length)save()}}
   return d.t;
 }
@@ -626,9 +626,14 @@ renderDanas();
 /* ===== obaveze od Claude-a (tasks.json) ===== */
 async function pullTasks(){
   try{const r=await fetch("tasks.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
-    const td=TODAY(),list=j[td]||[];if(!list.length)return;
+    const td=TODAY(),list=j[td]||[],all=new Set(Object.values(j).filter(Array.isArray).flat());
     const t=tasksOf(td),d=day(td);d.ci=d.ci||[];let ch=false;
-    for(const n of list){if(d.ci.includes(n))continue;d.ci.push(n);ch=true;if(!t.some(x=>x.n===n))t.push({n,ok:false})}
+    /* stare Claude obaveze (i duplikati) napolje: Claude obaveze vazi samo za dan za koji su zadate */
+    for(let k=t.length-1;k>=0;k--){const x=t[k];
+      if(!x.ok&&(x.c||all.has(x.n))&&!list.includes(x.n)){t.splice(k,1);ch=true;continue}
+      if(t.findIndex(y=>y.n===x.n)<k){t.splice(k,1);ch=true}}
+    for(const n of list){const e=t.find(x=>x.n===n);if(e){if(!e.c){e.c=1;ch=true}continue}
+      if(d.ci.includes(n))continue;d.ci.push(n);ch=true;t.push({n,ok:false,c:1})}
     if(ch){save();if(cur===td)renderTasks()}}catch(e){}
 }
 pullTasks();document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullTasks()});
